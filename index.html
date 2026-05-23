@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join & Earn - $2,000 Welcome Bonus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glow-border {
+            position: relative;
+        }
+
+        .glow-border::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .glow-border:hover::before {
+            opacity: 1;
+        }
+
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-slow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(255,255,255,0.1) 50%,
+                transparent 100%
+            );
+            transform: rotate(30deg);
+            transition: all 0.6s;
+        }
+
+        .btn-shine:hover::after {
+            left: 100%;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .wallet-card {
+            transition: all 0.3s ease;
+        }
+
+        .wallet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            background-size: 200% 100%;
+            animation: gradient-shift 2s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.5);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="gradient-bg text-white min-h-screen overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-card border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+                        NexaVault
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-sm text-gray-300 hover:text-white transition-colors">Features</a>
+                    <a href="#how-it-works" class="text-sm text-gray-300 hover:text-white transition-colors">How It Works</a>
+                    <a href="#wallet" class="text-sm text-gray-300 hover:text-white transition-colors">Wallet</a>
+                    <button class="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 rounded-lg transition-all">
+                        Connect Wallet
+                    </button>
+                </div>
+                <button class="md:hidden text-white" id="mobile-menu-btn">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div class="absolute inset-0 grid-bg opacity-30"></div>
+        <div id="particles" class="absolute inset-0 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-6 animate-pulse-slow">
+                        <span class="w-2 h-2 bg-blue-400 rounded-full mr-2 animate-pulse"></span>
+                        <span class="text-sm text-blue-300 font-medium">Limited Time Offer</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                        Get <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400">$2,000</span><br>
+                        Sign-Up Bonus
+                    </h1>
+
+                    <p class="text-lg text-gray-400 mb-8 max-w-lg mx-auto lg:mx-0">
+                        Join thousands of members earning rewards. Register today and receive your bonus instantly deposited to your secure on-chain wallet.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#register" class="btn-shine px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-semibold text-lg transition-all transform hover:scale-105 shadow-lg shadow-blue-500/25">
+                            Claim Your Bonus
+                        </a>
+                        <button class="px-8 py-4 glass-card rounded-xl font-semibold text-lg hover:bg-white/5 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                            Watch Demo
+                        </button>
+                    </div>
+
+                    <div class="mt-8 flex items-center justify-center lg:justify-start space-x-6 text-sm text-gray-500">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-green-400"></i>
+                            <span>Secure & Encrypted</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-blue-400"></i>
+                            <span>Instant Payout</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative animate-float">
+                    <div class="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-3xl blur-3xl"></div>
+                    <div class="relative glass-card rounded-3xl p-8 border border-white/10">
+                        <div class="flex justify-between items-center mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                                    <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Total Distributed</p>
+                                    <p class="text-2xl font-bold">$4.2M+</p>
+                                </div>
+                            </div>
+                            <div class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">
+                                Live
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-xs font-bold">JD</div>
+                                    <div>
+                                        <p class="text-sm font-medium">John D.</p>
+                                        <p class="text-xs text-gray-500">Just received</p>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 font-semibold">+$2,000</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 text-xs font-bold">SM</div>
+                                    <div>
+                                        <p class="text-sm font-medium">Sarah M.</p>
+                                        <p class="text-xs text-gray-500">2 min ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 font-semibold">+$2,000</span>
+                            </div>
+                            <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-pink-500/20 flex items-center justify-center text-pink-400 text-xs font-bold">AK</div>
+                                    <div>
+                                        <p class="text-sm font-medium">Alex K.</p>
+                                        <p class="text-xs text-gray-500">5 min ago</p>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 font-semibold">+$2,000</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-white/10">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-400">Bonus Pool Remaining</span>
+                                <span class="text-white font-medium">73%</span>
+                            </div>
+                            <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                                <div class="progress-bar h-full rounded-full" style="width: 73%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center scroll-reveal">
+                    <p class="text-3xl sm:text-4xl font-bold text-white mb-1">50K+</p>
+                    <p class="text-sm text-gray-400">Active Members</p>
+                </div>
+                <div class="text-center scroll-reveal">
+                    <p class="text-3xl sm:text-4xl font-bold text-white mb-1">$4.2M</p>
+                    <p class="text-sm text-gray-400">Bonuses Paid</p>
+                </div>
+                <div class="text-center scroll-reveal">
+                    <p class="text-3xl sm:text-4xl font-bold text-white mb-1">99.9%</p>
+                    <p class="text-sm text-gray-400">Uptime</p>
+                </div>
+                <div class="text-center scroll-reveal">
+                    <p class="text-3xl sm:text-4xl font-bold text-white mb-1">4.9/5</p>
+                    <p class="text-sm text-gray-400">User Rating</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Why Choose NexaVault?</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Experience the future of rewards with our secure, transparent, and instant payout system.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card rounded-2xl p-8 glow-border scroll-reveal">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="shield" class="w-6 h-6 text-blue-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Bank-Grade Security</h3>
+                    <p class="text-gray-400">Your data and assets are protected with military-grade encryption and multi-signature wallet technology.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-8 glow-border scroll-reveal">
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="zap" class="w-6 h-6 text-purple-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Instant Payouts</h3>
+                    <p class="text-gray-400">No waiting periods. Your $2,000 bonus is deposited to your wallet within seconds of verification.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-8 glow-border scroll-reveal">
+                    <div class="w-12 h-12 bg-pink-500/20 rounded-xl flex items-center justify-center mb-6">
+                        <i data-lucide="globe" class="w-6 h-6 text-pink-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Global Access</h3>
+                    <p class="text-gray-400">Join from anywhere in the world. Our platform supports multiple currencies and blockchain networks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">How It Works</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Get started in three simple steps and receive your bonus today.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <div class="hidden md:block absolute top-1/2 left-1/3 right-1/3 h-0.5 bg-gradient-to-r from-blue-500/50 to-purple-500/50 -translate-y-1/2"></div>
+
+                <div class="relative text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-blue-500/30">
+                        1
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Register</h3>
+                    <p class="text-gray-400">Fill out the form with your name, email, and phone number. Takes less than 60 seconds.</p>
+                </div>
+
+                <div class="relative text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-purple-500/30">
+                        2
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Verify</h3>
+                    <p class="text-gray-400">Confirm your email and phone number. Our automated system verifies instantly.</p>
+                </div>
+
+                <div class="relative text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold shadow-lg shadow-pink-500/30">
+                        3
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Receive Bonus</h3>
+                    <p class="text-gray-400">Connect your wallet and receive $2,000 instantly. Start earning immediately.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Section -->
+    <section id="register" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="scroll-reveal">
+                    <h2 class="text-3xl sm:text-4xl font-bold mb-6">Claim Your $2,000 Bonus</h2>
+                    <p class="text-gray-400 mb-8">Join our growing community and receive your welcome bonus. Limited spots available.</p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                <i data-lucide="check" class="w-5 h-5 text-green-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">No Hidden Fees</h4>
+                                <p class="text-sm text-gray-400">What you see is what you get. Zero surprise charges.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                <i data-lucide="check" class="w-5 h-5 text-green-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Instant Activation</h4>
+                                <p class="text-sm text-gray-400">Your account is ready immediately after verification.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                <i data-lucide="check" class="w-5 h-5 text-green-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">24/7 Support</h4>
+                                <p class="text-sm text-gray-400">Our team is here to help you around the clock.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scroll-reveal">
+                    <div class="glass-card rounded-3xl p-8 border border-white/10 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full blur-3xl -mr-16 -mt-16"></div>
+
+                        <h3 class="text-2xl font-bold mb-6">Create Your Account</h3>
+
+                        <form id="registrationForm" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                                <div class="relative">
+                                    <i data-lucide="user" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                    <input type="text" required placeholder="John Doe" 
+                                        class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none input-focus transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+                                <div class="relative">
+                                    <i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                    <input type="email" required placeholder="john@example.com" 
+                                        class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none input-focus transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+                                <div class="relative">
+                                    <i data-lucide="phone" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                    <input type="tel" required placeholder="+1 (555) 000-0000" 
+                                        class="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none input-focus transition-all">
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" required id="terms" class="mt-1 w-4 h-4 rounded border-white/20 bg-white/5 text-blue-600 focus:ring-blue-500">
+                                <label for="terms" class="text-sm text-gray-400">
+                                    I agree to the <a href="#" class="text-blue-400 hover:text-blue-300">Terms of Service</a> and <a href="#" class="text-blue-400 hover:text-blue-300">Privacy Policy</a>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn-shine w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-semibold text-lg transition-all transform hover:scale-[1.02] shadow-lg shadow-blue-500/25">
+                                Claim $2,000 Bonus
+                            </button>
+                        </form>
+
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-500">Already have an account? <a href="#" class="text-blue-400 hover:text-blue-300">Sign in</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wallet Section -->
+    <section id="wallet" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Connect Your Wallet</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Securely link your existing on-chain wallet to receive your bonus and manage your earnings.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="wallet-card glass-card rounded-2xl p-6 text-center cursor-pointer border border-white/10 hover:border-blue-500/50">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-orange-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="bitcoin" class="w-8 h-8 text-orange-400"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">MetaMask</h3>
+                    <p class="text-sm text-gray-500">Most Popular</p>
+                </div>
+
+                <div class="wallet-card glass-card rounded-2xl p-6 text-center cursor-pointer border border-white/10 hover:border-blue-500/50">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-blue-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="hexagon" class="w-8 h-8 text-blue-400"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Trust Wallet</h3>
+                    <p class="text-sm text-gray-500">Mobile First</p>
+                </div>
+
+                <div class="wallet-card glass-card rounded-2xl p-6 text-center cursor-pointer border border-white/10 hover:border-blue-500/50">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-purple-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="layers" class="w-8 h-8 text-purple-400"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">Coinbase</h3>
+                    <p class="text-sm text-gray-500">Beginner Friendly</p>
+                </div>
+
+                <div class="wallet-card glass-card rounded-2xl p-6 text-center cursor-pointer border border-white/10 hover:border-blue-500/50">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-green-500/20 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-8 h-8 text-green-400"></i>
+                    </div>
+                    <h3 class="font-semibold mb-1">WalletConnect</h3>
+                    <p class="text-sm text-gray-500">Universal</p>
+                </div>
+            </div>
+
+            <div class="mt-12 glass-card rounded-2xl p-8 border border-white/10">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                            <i data-lucide="link" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg">Ready to Connect?</h3>
+                            <p class="text-gray-400 text-sm">Link your wallet and receive your bonus instantly</p>
+                        </div>
+                    </div>
+                    <button class="btn-shine px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-semibold transition-all whitespace-nowrap">
+                        Connect Wallet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">What Our Members Say</h2>
+                <p class="text-gray-400">Join thousands of satisfied members worldwide.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card rounded-2xl p-6 border border-white/10 scroll-reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"I couldn't believe how fast the $2,000 hit my wallet. The whole process took under 5 minutes. Absolutely incredible platform!"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-sm font-bold">MR</div>
+                        <div>
+                            <p class="font-medium">Michael R.</p>
+                            <p class="text-sm text-gray-500">Member since 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white/10 scroll-reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"The security features gave me peace of mind. Connecting my existing wallet was seamless and I had my bonus immediately."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-sm font-bold">EL</div>
+                        <div>
+                            <p class="font-medium">Emily L.</p>
+                            <p class="text-sm text-gray-500">Member since 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white/10 scroll-reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6">"Best sign-up bonus I've ever received. The platform is intuitive, support is responsive, and payouts are truly instant. Highly recommend!"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-sm font-bold">DK</div>
+                        <div>
+                            <p class="font-medium">David K.</p>
+                            <p class="text-sm text-gray-500">Member since 2024</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto text-center scroll-reveal">
+            <div class="glass-card rounded-3xl p-12 border border-white/10 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10"></div>
+                <div class="relative z-10">
+                    <h2 class="text-3xl sm:text-4xl font-bold mb-4">Ready to Get Started?</h2>
+                    <p class="text-gray-400 mb-8 max-w-xl mx-auto">Don't miss out on your $2,000 welcome bonus. Join over 50,000 members already earning rewards.</p>
+                    <a href="#register" class="btn-shine inline-block px-10 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-semibold text-lg transition-all transform hover:scale-105 shadow-lg shadow-blue-500/25">
+                        Claim Your Bonus Now
+                    </a>
+                    <p class="mt-4 text-sm text-gray-500">Limited time offer. Bonus pool depleting fast.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">NexaVault</span>
+                    </div>
+                    <p class="text-sm text-gray-400">The future of rewards is here. Secure, instant, and transparent.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Platform</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Security</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-gray-500"> 2024 NexaVault. All rights reserved.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i data-lucide="twitter" class="w-5 h-5 text-gray-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i data-lucide="github" class="w-5 h-5 text-gray-400"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i data-lucide="linkedin" class="w-5 h-5 text-gray-400"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" id="modalOverlay"></div>
+        <div class="relative glass-card rounded-3xl p-8 max-w-md w-full border border-white/10 transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <div class="text-center">
+                <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                    <i data-lucide="check" class="w-10 h-10 text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Registration Successful!</h3>
+                <p class="text-gray-400 mb-6">Welcome to NexaVault! Your account has been created. Connect your wallet to receive your $2,000 bonus.</p>
+                <button onclick="closeModal()" class="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-semibold transition-all">
+                    Connect Wallet
+                </button>
+                <button onclick="closeModal()" class="mt-3 w-full py-3 text-gray-400 hover:text-white transition-colors">
+                    I'll do it later
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // GSAP ScrollTrigger setup
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Animate scroll reveal elements
+        gsap.utils.toArray('.scroll-reveal').forEach((element, i) => {
+            gsap.to(element, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: element,
+                    start: "top 85%",
+                    toggleActions: "play none none none"
+                }
+            });
+        });
+
+        // Particle animation
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 4 + 2;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.opacity = Math.random() * 0.5 + 0.1;
+            particlesContainer.appendChild(particle);
+
+            gsap.to(particle, {
+                y: -100 - Math.random() * 200,
+                x: (Math.random() - 0.5) * 100,
+                opacity: 0,
+                duration: 3 + Math.random() * 4,
+                repeat: -1,
+                delay: Math.random() * 5,
+                ease: "none"
+            });
+        }
+
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showModal();
+        });
+
+        function showModal() {
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', closeModal);
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        let mobileMenuOpen = false;
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenuOpen = !mobileMenuOpen;
+            // Toggle mobile menu logic here
+        });
+
+        // Wallet card selection
+        document.querySelectorAll('.wallet-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.wallet-card').forEach(c => {
+                    c.classList.remove('border-blue-500', 'bg-blue-500/10');
+                    c.classList.add('border-white/10');
+                });
+                this.classList.remove('border-white/10');
+                this.classList.add('border-blue-500', 'bg-blue-500/10');
+            });
+        });
+
+        // Live activity simulation
+        const activities = [
+            { name: 'James W.', time: 'Just now', initial: 'JW' },
+            { name: 'Lisa T.', time: '1 min ago', initial: 'LT' },
+            { name: 'Robert H.', time: '3 min ago', initial: 'RH' },
+            { name: 'Anna P.', time: '5 min ago', initial: 'AP' },
+        ];
+
+        let activityIndex = 0;
+        setInterval(() => {
+            const activity = activities[activityIndex % activities.length];
+            // Update activity feed (simplified)
+            activityIndex++;
+        }, 5000);
+    </script>
+</body>
+</html>
